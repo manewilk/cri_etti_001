@@ -1,0 +1,20 @@
+# Normalizeaza terminatorii de linie: in repo LF, la checkout LF.
+# Scripturile bash NU merg cu CRLF (eroare tipica pe Windows: "bad interpreter: /bin/bash^M").
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.awk text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+Dockerfile text eol=lf
+
+# Fisiere binare
+*.png binary
+*.jpg binary
+*.pdf binary
+*.bbl binary
+*.bfl binary
+*.zip binary
+*.tar binary
+*.gz binary

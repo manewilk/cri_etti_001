@@ -1,0 +1,33 @@
+# Doua servicii, aceeasi imagine:
+#   docker compose up recorder                        -> asculta UDP 9001 si scrie CSV in logs/
+#   docker compose run --rm analyze /logs/<fisier>.csv            -> metrici (fara AI)
+#   docker compose run --rm analyze /logs/<fisier>.csv --dry-run  -> promptul, de lipit in claude.ai
+#   docker compose run --rm analyze /logs/<fisier>.csv --ai       -> trimite la Claude (cere .env cu cheia)
+
+services:
+  recorder:
+    build: .
+    image: fpv-analytics
+    command: ["python", "src/liftoff_recorder.py"]
+    ports:
+      # Liftoff (pe Windows) trimite la 127.0.0.1:9001; Docker Desktop trimite mai departe in container
+      - "9001:9001/udp"
+    volumes:
+      - ./logs:/logs
+    environment:
+      LISTEN_PORT: "9001"
+      # Trebuie sa fie IDENTIC cu StreamFormat din liftoff/TelemetryConfiguration.json
+      STREAM_FORMAT: "Timestamp,Position,Attitude,Velocity,Gyro,Input,Battery,MotorRPM"
+      OUT_DIR: /logs
+      SPLIT_ON_RESET: "0"
+
+  analyze:
+    build: .
+    image: fpv-analytics
+    profiles: [tools]
+    entrypoint: ["python", "src/analyze.py"]
+    volumes:
+      - ./logs:/logs
+    env_file:
+      - path: .env
+        required: false

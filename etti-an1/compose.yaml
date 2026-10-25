@@ -1,0 +1,54 @@
+# Pornire rapida:
+#   docker compose run --rm shell             -> terminal bash
+#   docker compose up jupyter                 -> Jupyter Lab pe http://127.0.0.1:8888
+#   docker compose --profile fpv run --rm fpv -> terminal cu unelte pentru drone
+
+x-base: &base
+  build:
+    context: .
+    target: base
+  image: etti-an1:base
+  # `init: true` porneste un proces init minimal (PID 1) care transmite corect
+  # semnalele (Ctrl+C) si curata procesele zombie. Conteaza la lectia despre trap.
+  init: true
+  volumes:
+    - ./work:/home/ubuntu/work
+    # Lectiile de bash din repo, montate alaturi de munca ta
+    - ../bash-lessons:/home/ubuntu/lessons
+
+services:
+  shell:
+    <<: *base
+    hostname: etti-lab
+    stdin_open: true
+    tty: true
+    # Necesare pentru tcpdump, nmap si configurare de retea (Network+)
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    networks: [lab]
+
+  jupyter:
+    <<: *base
+    ports:
+      - "127.0.0.1:8888:8888"
+    command: jupyter lab --ip=0.0.0.0 --no-browser
+
+  fpv:
+    build:
+      context: .
+      target: fpv
+    image: etti-an1:fpv
+    init: true
+    hostname: etti-fpv
+    volumes:
+      - ./work:/home/ubuntu/work
+      - ../bash-lessons:/home/ubuntu/lessons
+    stdin_open: true
+    tty: true
+    profiles: [fpv]
+
+# Retea separata pentru exercitii: porneste doua terminale cu
+# `docker compose run --rm shell` si vor fi in aceeasi retea.
+networks:
+  lab:

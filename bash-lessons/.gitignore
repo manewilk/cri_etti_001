@@ -1,0 +1,6 @@
+# Fisiere generate de exercitii (le creezi cand rulezi scripturile)
+**/sandbox/
+**/iesire/
+*.out
+*.log
+date.*

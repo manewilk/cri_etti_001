@@ -1,0 +1,7 @@
+# Logurile de zbor raman locale (mari, personale). Pastram doar folderul.
+logs/*
+!logs/.gitkeep
+# Cheia API nu intra niciodata in git
+.env
+__pycache__/
+*.pyc

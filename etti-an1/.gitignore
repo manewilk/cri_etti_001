@@ -1,0 +1,27 @@
+# Jupyter / Python
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.venv/
+
+# C/C++
+*.o
+*.out
+a.out
+build/
+
+# PlatformIO
+.pio/
+
+# Capturi de trafic (pot contine date sensibile)
+*.pcap
+*.pcapng
+
+# Loguri blackbox: fisiere mari, binare; tin-le local, nu in git
+work/fpv/logs/
+*.bbl
+*.bfl
+
+# Sistem de operare
+.DS_Store
+Thumbs.db

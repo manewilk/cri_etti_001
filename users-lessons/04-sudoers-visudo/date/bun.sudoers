@@ -1,0 +1,7 @@
+# Roluri pentru clubul de drone. Verificat cu: visudo -cf bun.sudoers
+Cmnd_Alias TELEMETRIE = /usr/bin/systemctl restart telemetrie, /usr/bin/journalctl -u telemetrie
+Cmnd_Alias CONTURI = /usr/sbin/useradd, /usr/sbin/usermod, /usr/sbin/userdel
+
+%mecanici ALL=(root) NOPASSWD: TELEMETRIE
+%helpdesk ALL=(root) CONTURI
+%piloti   ALL=(root) NOPASSWD: /usr/bin/du -sh /var/log/zboruri

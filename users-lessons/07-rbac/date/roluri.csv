@@ -1,0 +1,12 @@
+rol,permisiune
+pilot,loguri:citeste
+pilot,zbor:inregistreaza
+mecanic,loguri:citeste
+mecanic,firmware:scrie
+mecanic,drona:repara
+inspector,loguri:citeste
+inspector,firmware:aproba
+instructor,loguri:citeste
+instructor,elevi:noteaza
+admin,conturi:administreaza
+admin,loguri:sterge

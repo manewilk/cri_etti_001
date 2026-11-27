@@ -56,6 +56,16 @@ RUN echo "ubuntu ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/ubuntu \
     && echo 'Defaults secure_path="/opt/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"' >> /etc/sudoers.d/ubuntu \
     && chmod 440 /etc/sudoers.d/ubuntu
 
+# Pentru lectiile din users-lessons (conturi, PAM, SSH):
+#   openssh-server    -> sshd, ca sa exersezi chei si sshd_config (nu porneste singur)
+#   pamtester         -> testeaza o stiva PAM din linia de comanda
+#   libpam-pwquality  -> modulul de complexitate a parolelor + /etc/security/pwquality.conf
+#   cracklib-runtime  -> dictionarul folosit de pwquality (fara el, fiecare schimbare de parola da o eroare)
+# Strat separat, la sfarsit: adaugarea lui nu reconstruieste straturile mari de mai sus.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    openssh-server pamtester libpam-pwquality cracklib-runtime \
+    && rm -rf /var/lib/apt/lists/*
+
 USER ubuntu
 WORKDIR /home/ubuntu/work
 EXPOSE 8888

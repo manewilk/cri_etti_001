@@ -28,7 +28,8 @@ docker compose --profile fpv run --rm fpv
 ```
 
 Tot ce salvezi in `work/` ramane pe calculatorul tau. Lectiile de bash din
-`../bash-lessons` apar in container la `~/lessons`.
+`../bash-lessons` apar in container la `~/lessons`, iar cele despre utilizatori,
+sudo, PAM si RBAC din `../users-lessons` la `~/users-lessons`.
 
 ## Primele 2 minute in container
 
@@ -59,6 +60,7 @@ sudo apt-get update   # sudo merge fara parola
 | Domeniu | Unelte |
 |---|---|
 | Bash / LPIC | `man`, `info`, `grep`, `sed`, `awk`, `find`, `tmux`, `sudo`, `htop`, `lsof`, `cron`, `shellcheck`, `jq`, `bc` |
+| Utilizatori / securitate | `useradd`, `visudo`, `chage`, `mkpasswd`, `setfacl`, `pamtester`, `sshd`, `ssh-keygen` |
 | Network+ | `tcpdump`, `tshark`, `nmap`, `traceroute`, `mtr`, `nc`, `iperf3`, `ipcalc`, `scapy` |
 | Algebra liniara | Jupyter Lab, `numpy`, `sympy`, `scipy`, `matplotlib` |
 | C/C++ | `gcc`, `make`, `cmake`, `gdb`, `valgrind` |

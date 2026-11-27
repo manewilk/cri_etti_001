@@ -1,0 +1,19 @@
+#%PAM-1.0
+# Exemplu de stiva PAM pentru sshd, scrisa explicit (fara fisierele common-*)
+auth       required     pam_env.so
+auth       required     pam_faillock.so preauth deny=5 unlock_time=600
+auth       [success=1 default=ignore]  pam_unix.so
+auth       requisite    pam_deny.so
+auth       required     pam_permit.so
+
+@include common-account
+account    required     pam_nologin.so
+account    required     pam_unix.so
+
+password   requisite    pam_pwquality.so retry=3
+password   required     pam_unix.so use_authtok yescrypt
+
+# session    optional     pam_mail.so standard
+session    required     pam_limits.so
+session    optional     pam_motd.so motd=/run/motd.dynamic
+session    required     pam_unix.so

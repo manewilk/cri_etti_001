@@ -1,0 +1,26 @@
+Nov 20 02:14:01 etti-lab sshd[2101]: Failed password for root from 203.0.113.45 port 51122 ssh2
+Nov 20 02:14:03 etti-lab sshd[2101]: Failed password for root from 203.0.113.45 port 51122 ssh2
+Nov 20 02:14:06 etti-lab sshd[2103]: Failed password for root from 203.0.113.45 port 51140 ssh2
+Nov 20 02:14:09 etti-lab sshd[2105]: Invalid user admin from 203.0.113.45 port 51161
+Nov 20 02:14:11 etti-lab sshd[2105]: Failed password for invalid user admin from 203.0.113.45 port 51161 ssh2
+Nov 20 02:14:14 etti-lab sshd[2107]: Invalid user oracle from 203.0.113.45 port 51187
+Nov 20 02:14:16 etti-lab sshd[2107]: Failed password for invalid user oracle from 203.0.113.45 port 51187 ssh2
+Nov 20 02:14:19 etti-lab sshd[2109]: Failed password for root from 203.0.113.45 port 51203 ssh2
+Nov 20 02:14:22 etti-lab sshd[2111]: Failed password for invalid user test from 203.0.113.45 port 51219 ssh2
+Nov 20 07:58:40 etti-lab sshd[3050]: Accepted publickey for ana from 198.51.100.7 port 40112 ssh2: ED25519 SHA256:pQ3xVb7mYt1cK9dLw2eRz8uHnJ5sGf0aTiOyXqWvB4M
+Nov 20 07:58:40 etti-lab sshd[3050]: pam_unix(sshd:session): session opened for user ana(uid=1000) by (uid=0)
+Nov 20 08:02:11 etti-lab sudo:      ana : TTY=pts/0 ; PWD=/home/ana ; USER=root ; COMMAND=/usr/bin/systemctl restart telemetrie
+Nov 20 08:02:11 etti-lab sudo: pam_unix(sudo:session): session opened for user root(uid=0) by ana(uid=1000)
+Nov 20 08:15:33 etti-lab sshd[3120]: Failed password for dan from 198.51.100.23 port 55310 ssh2
+Nov 20 08:15:41 etti-lab sshd[3120]: Accepted password for dan from 198.51.100.23 port 55310 ssh2
+Nov 20 08:20:05 etti-lab sudo:      dan : command not allowed ; TTY=pts/1 ; PWD=/home/dan ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow
+Nov 20 09:01:17 etti-lab sshd[3301]: Failed password for mara from 198.51.100.7 port 40990 ssh2
+Nov 20 09:01:25 etti-lab sshd[3301]: Accepted password for mara from 198.51.100.7 port 40990 ssh2
+Nov 20 11:40:02 etti-lab sshd[4012]: Failed password for dan from 203.0.113.99 port 60001 ssh2
+Nov 20 11:40:05 etti-lab sshd[4012]: Failed password for dan from 203.0.113.99 port 60001 ssh2
+Nov 20 11:40:09 etti-lab sshd[4012]: Failed password for dan from 203.0.113.99 port 60001 ssh2
+Nov 20 11:40:13 etti-lab sshd[4014]: Failed password for dan from 203.0.113.99 port 60017 ssh2
+Nov 20 11:40:30 etti-lab sshd[4016]: Accepted password for dan from 203.0.113.99 port 60033 ssh2
+Nov 20 11:41:02 etti-lab sudo:      dan : command not allowed ; TTY=pts/2 ; PWD=/home/dan ; USER=root ; COMMAND=/usr/bin/bash
+Nov 20 12:30:44 etti-lab sshd[4200]: Disconnected from user ana 198.51.100.7 port 40112
+Nov 20 14:05:10 etti-lab sshd[4410]: Failed password for invalid user pi from 192.0.2.200 port 33211 ssh2

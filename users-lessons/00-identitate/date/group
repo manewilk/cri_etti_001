@@ -1,0 +1,12 @@
+root:x:0:
+adm:x:4:ana,mara
+sudo:x:27:ana
+users:x:100:
+telemetrie:x:998:
+ana:x:1000:
+dan:x:1001:
+mara:x:1002:
+fost:x:1003:
+piloti:x:2000:ana,mara
+mecanici:x:2001:dan
+instructori:x:2002:mara

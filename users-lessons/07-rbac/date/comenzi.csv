@@ -1,0 +1,7 @@
+rol,comanda
+mecanic,/usr/bin/systemctl restart telemetrie
+pilot,/usr/bin/du -sh /var/log/zboruri
+admin,/usr/sbin/useradd
+mecanic,/usr/bin/journalctl -u telemetrie
+admin,/usr/sbin/usermod
+admin,/usr/sbin/userdel

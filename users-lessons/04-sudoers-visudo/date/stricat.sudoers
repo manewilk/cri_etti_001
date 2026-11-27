@@ -1,0 +1,5 @@
+# Cineva a editat fisierul cu nano, fara visudo. Gaseste cele doua greseli.
+Cmnd_Alias TELEMETRIE = /usr/bin/systemctl restart telemetrie, /usr/bin/journalctl -u telemetrie
+
+%mecanici ALL=(root NOPASSWD: TELEMETRIE
+%piloti   ALL=(root) NOPASSWD /usr/bin/du -sh /var/log/zboruri

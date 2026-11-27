@@ -1,0 +1,10 @@
+# Reguli gasite pe un server mostenit. Care dintre ele dau root complet?
+root      ALL=(ALL:ALL) ALL
+%sudo     ALL=(ALL:ALL) ALL
+ana       ALL=(ALL) NOPASSWD: ALL
+%mecanici ALL=(root) NOPASSWD: /usr/bin/systemctl restart telemetrie
+dan       ALL=(root) NOPASSWD: /usr/bin/vim /etc/hosts
+# %vechi  ALL=(ALL) NOPASSWD: ALL
+%stagiari ALL=(ALL) NOPASSWD:ALL
+backup    ALL=(root) NOPASSWD: /usr/bin/rsync
+mara      ALL=(root) /usr/bin/less /var/log/syslog

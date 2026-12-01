@@ -17,6 +17,8 @@ x-base: &base
     - ../bash-lessons:/home/ubuntu/lessons
     # Lectiile despre utilizatori, sudo, PAM, RBAC
     - ../users-lessons:/home/ubuntu/users-lessons
+    # Cursul PROTOCOL: HTTP, TCP/UDP, IP, securitate, CRSF
+    - ../protocol-lessons:/home/ubuntu/protocol-lessons
 
 services:
   shell:
@@ -47,6 +49,7 @@ services:
       - ./work:/home/ubuntu/work
       - ../bash-lessons:/home/ubuntu/lessons
       - ../users-lessons:/home/ubuntu/users-lessons
+      - ../protocol-lessons:/home/ubuntu/protocol-lessons
     stdin_open: true
     tty: true
     profiles: [fpv]

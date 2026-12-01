@@ -8,6 +8,7 @@ retele (Network+), algebra liniara, C, si un proiect personal cu drone FPV.
 | [`etti-an1/`](etti-an1/) | Mediul Docker: Ubuntu 24.04 cu toate uneltele, Jupyter Lab, varianta FPV cu toolchain ARM | `cd etti-an1 && docker compose build && docker compose run --rm shell` |
 | [`bash-lessons/`](bash-lessons/) | 12 lectii de bash si Linux, cu teste automate. Apar in container la `~/lessons` | `cat ~/lessons/README.md` |
 | [`users-lessons/`](users-lessons/) | 10 lectii despre utilizatori si securitate: sudo vs su, visudo, PAM, hash-uri de parole, ACL, RBAC/IAM, SSH. Apar in container la `~/users-lessons` | `cat ~/users-lessons/README.md` |
+| [`protocol-lessons/`](protocol-lessons/) | Cursul PROTOCOL in 3 sedinte: de la HTTP in jos prin TCP/UDP, IP, Ethernet, pana la cadrele CRSF din radioul dronei. Python + C++, cu capturi Wireshark. Apar in container la `~/protocol-lessons` | `cat ~/protocol-lessons/README.md` |
 | [`fpv-analytics/`](fpv-analytics/) | Loguri de zbor (Liftoff, Betaflight, EdgeTX) -> metrici in Docker -> feedback de la Claude | [`fpv-analytics/README.md`](fpv-analytics/README.md) |
 
 ## Prima data, pe Windows
@@ -35,7 +36,9 @@ mearga si cand sunt editate pe Windows. Daca totusi apare `bad interpreter:
 4. `bash-lessons` 06-11, in paralel cu zborurile.
 5. `users-lessons` 00-09, dupa `bash-lessons` 07 (folosesc `grep`/`sed`/`awk`).
    Cer `docker compose build` o data, pentru `sshd` si `pamtester`.
-6. Jupyter (`docker compose up jupyter`) pentru algebra, cand incep temele.
+6. `protocol-lessons` 00-08, in 3 sedinte de circa 1h45. Cer doar `bash-lessons`
+   00-01 (terminal, rulat scripturi). Nu cer rebuild.
+7. Jupyter (`docker compose up jupyter`) pentru algebra, cand incep temele.
 
 ## Ce nu intra in git
 

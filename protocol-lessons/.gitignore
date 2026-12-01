@@ -1,0 +1,7 @@
+# Executabile compilate din .cpp (make le pune in bin/)
+**/bin/
+# Capturi de trafic si certificate generate in lectii
+*.pcap
+*.pem
+# Notitele tale
+notite.md

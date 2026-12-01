@@ -13,6 +13,61 @@ Link      Ethernet / Wi-Fi: frame-uri intre vecini                  lectia 06
 Fir       UART: biti unul dupa altul                            lectia 08
 ```
 
+## De ce merita cursul
+
+Un inginer ETTI lucreaza toata cariera cu protocoale. Cursul iti arata o
+singura data, pe viu, tiparul care se repeta in toate. Ramai cu abilitatea de
+a te uita la ce se trimite de fapt intre doua sisteme, in loc sa ghicesti.
+
+- **Tiparul se repeta peste tot.** Header, length, checksum, sequence number,
+  ACK si retransmission apar in TCP, in Wi-Fi, in 5G, in CAN, in Bluetooth si
+  in CRSF-ul din drona. Cine le-a construit o data cu mana lui recunoaste
+  piesele in orice protocol nou.
+- **Da sens teoriei de la facultate.** Modelul OSI, TCP/IP si protocoalele
+  seriale se predau mai ales pe slide-uri. Dupa curs, "layer" si
+  "encapsulation" sunt lucruri pe care le-ai vazut in Wireshark, nu definitii
+  de invatat.
+- **Leaga software-ul de hardware.** Lectia 08 arata ca un frame pe un fir
+  UART rezolva aceleasi probleme ca un pachet in retea. E granita pe care
+  lucreaza un inginer de telecomunicatii sau embedded.
+- **Porneste de la ceva al tau.** Drona, radioul ELRS si telemetria din
+  Liftoff sunt exemplele, nu un caz abstract.
+
+### Ce poti face dupa
+
+| Abilitate | Unde o folosesti |
+|---|---|
+| Capturezi si citesti trafic cu `tcpdump` si Wireshark | laboratoare de retele, depanare, orice job de networking sau DevOps |
+| Scrii un client si un server cu socket-uri, in Python si C++ | proiecte de facultate, IoT, firmware pentru ESP32 sau STM32 |
+| Decodezi un protocol binar octet cu octet | senzori, GPS, module radio, telemetrie de drona |
+| Alegi intre TCP si UDP cu argumente | orice proiect cu video, voce sau control in timp real |
+| Depanezi "nu merge netul" pe rand: DNS, IP, ARP | zilnic, inclusiv acasa |
+| Stii de ce nu crezi un camp venit din retea | cod C/C++ care nu cade la primul input ciudat |
+
+Pe langa asta exersezi lucruri de care ai nevoie oricum: terminal Linux,
+`make`, citit cod C++, lucru in Docker.
+
+Pentru cine lucreaza deja in software (data engineering, DevOps), partea
+direct utila e depanarea: timeouts, conexiuni resetate, TLS care nu se
+valideaza, servicii care "merg local". Lectiile 02, 05 si 07 explica exact
+cauzele din spatele acestor simptome.
+
+### Ce nu este
+
+- **Nu e un curs complet de retele.** Nu acopera subnetting, routing intre
+  retele, NAT, VLAN-uri, Wi-Fi sau congestion control. E fundatia pe care
+  acestea se invata mai usor.
+- **Nu inlocuieste materia de la facultate** si nu pregateste singur pentru o
+  certificare ca Network+ sau CCNA.
+- **Serverele din lectii sunt didactice:** servesc un client o data si nu sunt
+  de pus in productie.
+- **Valoarea depinde de sarcini.** Daca doar citesti si rulezi demo-urile,
+  ramai cu o impresie. Daca rezolvi sarcinile si strici lucrurile din tabelele
+  "Strica ceva", ramai cu abilitatea.
+
+Daca timpul e scurt, sedintele 1 si 2 dau cea mai mare parte din valoare.
+Sedinta 3 (securitate si CRSF) e despre drona ta.
+
 ## Ce e un protocol (versiunea de tinut minte)
 
 **TLDR:** un protocol e o intelegere intre doua parti despre trei lucruri:

@@ -1,8 +1,8 @@
 // Server HTTP pe portul 8081 cu trei reguli:
-//   GET /            -> 200, corp "salut\n"
-//   GET /eco/<text>  -> 200, corp "<text>\n"
-//   GET altceva      -> 404, corp "nu exista\n"
-//   alta metoda      -> 405, corp "doar GET\n"
+//   GET /            -> 200, body "salut\n"
+//   GET /eco/<text>  -> 200, body "<text>\n"
+//   GET altceva      -> 404, body "nu exista\n"
+//   alta method      -> 405, body "doar GET\n"
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -15,23 +15,23 @@ static void verifica(long rezultat, const char* ce) {
     if (rezultat < 0) { perror(ce); exit(1); }
 }
 
-static std::string citeste_antete(int conn) {
-    std::string cerere;
+static std::string citeste_headere(int conn) {
+    std::string request;
     char buf[1024];
-    while (cerere.find("\r\n\r\n") == std::string::npos && cerere.size() < 8192) {
+    while (request.find("\r\n\r\n") == std::string::npos && request.size() < 8192) {
         ssize_t n = recv(conn, buf, sizeof buf, 0);
         if (n <= 0) break;
-        cerere.append(buf, (size_t)n);
+        request.append(buf, (size_t)n);
     }
-    return cerere;
+    return request;
 }
 
-static void raspunde(int conn, const std::string& stare, const std::string& corp) {
-    std::string r = "HTTP/1.1 " + stare + "\r\n"
+static void raspunde(int conn, const std::string& status, const std::string& body) {
+    std::string r = "HTTP/1.1 " + status + "\r\n"
                     "Content-Type: text/plain; charset=utf-8\r\n"
-                    "Content-Length: " + std::to_string(corp.size()) + "\r\n"
+                    "Content-Length: " + std::to_string(body.size()) + "\r\n"
                     "Connection: close\r\n"
-                    "\r\n" + corp;
+                    "\r\n" + body;
     send(conn, r.data(), r.size(), 0);
 }
 
@@ -53,15 +53,15 @@ int main() {
         int conn = accept(srv, nullptr, nullptr);
         verifica(conn, "accept");
 
-        std::string metoda, cale, versiune;
-        std::istringstream(citeste_antete(conn)) >> metoda >> cale >> versiune;
+        std::string method, path, version;
+        std::istringstream(citeste_headere(conn)) >> method >> path >> version;
 
-        if (metoda != "GET") {
+        if (method != "GET") {
             raspunde(conn, "405 Method Not Allowed", "doar GET\n");
-        } else if (cale == "/") {
+        } else if (path == "/") {
             raspunde(conn, "200 OK", "salut\n");
-        } else if (cale.compare(0, prefix.size(), prefix) == 0) {
-            raspunde(conn, "200 OK", cale.substr(prefix.size()) + "\n");
+        } else if (path.compare(0, prefix.size(), prefix) == 0) {
+            raspunde(conn, "200 OK", path.substr(prefix.size()) + "\n");
         } else {
             raspunde(conn, "404 Not Found", "nu exista\n");
         }

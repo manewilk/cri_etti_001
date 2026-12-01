@@ -1,6 +1,6 @@
 // ping peste UDP: trimite N datagrame la un server echo si numara raspunsurile.
 //   ./udp_ping PORT [N]      (implicit N = 10, host 127.0.0.1)
-// Un raspuns conteaza doar daca are numarul de secventa tocmai trimis;
+// Un raspuns conteaza doar daca are sequence number-ul tocmai trimis;
 // daca nu vine in 300 ms, e pierdut.
 // Ultima linie afisata: trimise=N primite=M pierdute=K
 #include <arpa/inet.h>

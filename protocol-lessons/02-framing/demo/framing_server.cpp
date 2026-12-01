@@ -1,5 +1,5 @@
-// Server echo cu incadrare: 4 octeti de lungime (big-endian) + continut. Port 9000.
-// Vorbeste ACELASI protocol ca cadru_server.py, deci merge cu cadru_client.py.
+// Server echo cu framing: 4 octeti de length (big-endian) + payload. Port 9000.
+// Vorbeste ACELASI protocol ca framing_server.py, deci merge cu framing_client.py.
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <unistd.h>

@@ -1,4 +1,4 @@
-// Server UDP pe portul 9300: raspunde la fiecare datagrama cu "<n>:<continut>",
+// Server UDP pe portul 9300: raspunde la fiecare datagrama cu "<n>:<payload>",
 // unde n e numarul de ordine al datagramei (1, 2, 3...) de la pornirea serverului.
 #include <arpa/inet.h>
 #include <sys/socket.h>

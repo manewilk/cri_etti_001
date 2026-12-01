@@ -8,24 +8,24 @@
 import socket
 import sys
 
-cale = sys.argv[1] if len(sys.argv) > 1 else "/"
+path = sys.argv[1] if len(sys.argv) > 1 else "/"
 host = sys.argv[2] if len(sys.argv) > 2 else "localhost"
 port = int(sys.argv[3]) if len(sys.argv) > 3 else 8080
 
-cerere = (
-    f"GET {cale} HTTP/1.1\r\n"
+request = (
+    f"GET {path} HTTP/1.1\r\n"
     f"Host: {host}\r\n"
     "Connection: close\r\n"
-    "\r\n"                      # linia goala = "am terminat antetele"
+    "\r\n"                      # linia goala = "am terminat headerele"
 )
 print(">>> trimit:")
-print(cerere)
+print(request)
 
 with socket.create_connection((host, port)) as s:
-    s.sendall(cerere.encode())
-    raspuns = b""
+    s.sendall(request.encode())
+    response = b""
     while bucata := s.recv(4096):       # citim pana inchide serverul
-        raspuns += bucata
+        response += bucata
 
 print("<<< primesc:")
-print(raspuns.decode(errors="replace")[:600])
+print(response.decode(errors="replace")[:600])

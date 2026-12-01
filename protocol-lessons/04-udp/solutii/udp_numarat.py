@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Server UDP pe portul 9300: raspunde la fiecare datagrama cu "<n>:<continut>",
+"""Server UDP pe portul 9300: raspunde la fiecare datagrama cu "<n>:<payload>",
 unde n e numarul de ordine al datagramei (1, 2, 3...) de la pornirea serverului.
 """
 import socket

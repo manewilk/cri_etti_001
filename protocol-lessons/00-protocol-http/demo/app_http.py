@@ -11,12 +11,12 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 class App(BaseHTTPRequestHandler):
     def do_GET(self):
-        corp = f"Salut! Ai cerut calea {self.path}\n".encode()
+        body = f"Salut! Ai cerut path-ul {self.path}\n".encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/plain; charset=utf-8")
-        self.send_header("Content-Length", str(len(corp)))
+        self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(corp)
+        self.wfile.write(body)
 
 
 print("ascult pe http://0.0.0.0:8080  (Ctrl+C ca sa opresti)")

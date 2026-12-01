@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Server echo cu incadrare: raspunde la fiecare MESAJ, nu la fiecare recv. Port 9000."""
+"""Server echo cu framing: raspunde la fiecare MESAJ, nu la fiecare recv. Port 9000."""
 import socket
 
-from cadru import primeste_mesaj, trimite_mesaj
+from framing import primeste_mesaj, trimite_mesaj
 
 srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)

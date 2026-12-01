@@ -6,7 +6,7 @@ si cum se termina o conexiune. 30 de minute.
 ```
 HTTP      text cu reguli
 TCP/UDP   cum ajung octetii         <-- esti aici (TCP)
-IP        adresare si rutare
+IP        adresare si routing
 Link      Ethernet / Wi-Fi
 ```
 
@@ -14,7 +14,7 @@ Link      Ethernet / Wi-Fi
 
 **TLDR:** TCP iti da o **conexiune**: o teava cu doua capete prin care octetii
 ajung toti, in ordine, fara duplicate. Pretul: un schimb de 3 pachete inainte
-de primul octet (handshake) si confirmari pentru tot ce trimiti.
+de primul octet (handshake) si ACK-uri (acknowledgments) pentru tot ce trimiti.
 
 **ELI10:** TCP e un apel telefonic. Intai suni, celalalt raspunde "alo", zici
 si tu "alo" (3 pasi), abia apoi vorbiti. Daca nu ai auzit ceva, ceri sa

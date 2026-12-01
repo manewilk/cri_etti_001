@@ -6,14 +6,14 @@ TCP pentru tine. 25 de minute.
 ```
 HTTP      text cu reguli
 TCP/UDP   cum ajung octetii         <-- esti aici (UDP)
-IP        adresare si rutare
+IP        adresare si routing
 Link      Ethernet / Wi-Fi
 ```
 
 ## Concept
 
 **TLDR:** UDP trimite **datagrame**: pachete independente, fara conexiune, fara
-confirmare, fara retransmisie, fara ordine garantata. In schimb nu are
+ACK, fara retransmission, fara ordine garantata. In schimb nu are
 handshake, nu asteapta dupa nimeni si pastreaza granitele mesajelor.
 
 **ELI10:** TCP era un apel telefonic. UDP e o carte postala: scrii adresa, o
@@ -22,7 +22,7 @@ in alta ordine sau doar doua. Dar nu astepti pe nimeni si fiecare carte
 postala e intreaga: nu ajunge niciodata o jumatate.
 
 **De ce conteaza:** cand o informatie veche nu mai valoreaza nimic, nu vrei sa
-o retransmiti. Imaginea FPV de acum 200 ms e inutila: mai bine un cadru lipsa
+o retransmiti. Imaginea FPV de acum 200 ms e inutila: mai bine un frame lipsa
 decat toata imaginea intarziata. La fel vocea (apeluri), jocurile online, DNS.
 Telemetria din Liftoff, pe care o inregistrati in `fpv-analytics`, vine tot pe UDP.
 
@@ -34,7 +34,7 @@ Telemetria din Liftoff, pe care o inregistrati in `fpv-analytics`, vine tot pe U
 | Ajunge sigur? | da, sau afli ca s-a rupt | poate |
 | In ordine? | da | nu neaparat |
 | Granitele mesajelor | nu (lectia 02) | da: un `sendto` = un `recvfrom` |
-| Antet | 20 de octeti | 8 octeti |
+| Header | 20 de octeti | 8 octeti |
 | Apeluri server | `socket, bind, listen, accept, recv` | `socket, bind, recvfrom` |
 
 ## Fa, nu citi
@@ -100,7 +100,7 @@ IP 127.0.0.1 > 127.0.0.1: ICMP 127.0.0.1 udp port 9001 unreachable
 Sistemul de operare a raspuns totusi, prin alt protocol (ICMP, protocolul de
 mesaje de eroare al lui IP): "portul 9001 e inchis". Programul tau nu a aflat,
 pentru ca nu a intrebat. E al treilea element dintr-un protocol, **ce faci la
-eroare**, rezolvat de alt strat.
+eroare**, rezolvat de alt layer.
 
 ### 5. Strica ceva
 
@@ -120,15 +120,15 @@ sudo tcpdump -i lo -w ~/work/04_udp.pcap "udp port 9001 or icmp"
 Captureaza un client cu server si unul fara. Pe gazda:
 
 - Deschide "User Datagram Protocol" la un pachet: 4 campuri (port sursa, port
-  destinatie, lungime, suma de control). Atat e tot antetul UDP. Compara cu
-  antetul TCP din captura lectiei 01: numere de secventa, ACK, fereastra, flag-uri.
+  destinatie, lungime, checksum). Atat e tot header-ul UDP. Compara cu
+  header-ul TCP din captura lectiei 01: sequence numbers, ACK, fereastra, flag-uri.
 - Pachetul ICMP contine in el inceputul datagramei care l-a provocat: asa stie
   sistemul carui program sa ii raporteze eroarea.
 
 ## Sarcina: udp_numarat
 
 Scrie `udp_numarat.py` sau `udp_numarat.cpp`: un server UDP pe portul **9300**
-care raspunde fiecarei datagrame cu `<n>:<continut>`, unde `n` e numarul de
+care raspunde fiecarei datagrame cu `<n>:<payload>`, unde `n` e numarul de
 ordine al datagramei de la pornirea serverului (1, 2, 3...), indiferent de la
 ce client vine.
 
@@ -141,7 +141,7 @@ primeste "doi"   -> raspunde "2:doi"
 ./test.sh
 ```
 
-Ai adaugat un **numar de secventa**. In lectia urmatoare vezi la ce e bun.
+Ai adaugat un **sequence number**. In lectia urmatoare vezi la ce e bun.
 
 ## Intrebari de control
 

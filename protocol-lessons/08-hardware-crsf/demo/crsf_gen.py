@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Simuleaza ce iese pe firul UART dintr-un receptor ELRS: un flux de octeti cu
-cadre CRSF bune, zgomot intre ele si un cadru stricat pe drum.
+"""Simuleaza ce iese pe firul UART dintr-un receptor ELRS: un byte stream cu
+frame-uri CRSF bune, zgomot intre ele si un frame stricat pe drum.
 
 Scrie octeti bruti la iesirea standard:
 
@@ -10,7 +10,7 @@ Scrie octeti bruti la iesirea standard:
 """
 import sys
 
-from crsf import TIP_CANALE, TIP_LEGATURA, construieste_cadru, impacheteaza_canale
+from crsf import TIP_CANALE, TIP_LEGATURA, construieste_frame, impacheteaza_canale
 
 # Canalele in ordinea AETR: roll, pitch, throttle, yaw, apoi 12 canale auxiliare
 centru = [1500, 1500, 988, 1500] + [1500] * 12
@@ -20,16 +20,16 @@ viraj = [1800, 1400, 1650, 1500] + [1500] * 12
 # antena activa, mod RF, putere, apoi RSSI, LQ si SNR pe sensul invers
 legatura = bytes([62, 70, 100, 8, 0, 4, 3, 58, 100, 7])
 
-stricat = bytearray(construieste_cadru(TIP_CANALE, impacheteaza_canale(viraj)))
+stricat = bytearray(construieste_frame(TIP_CANALE, impacheteaza_canale(viraj)))
 stricat[7] ^= 0x10      # un singur bit rasturnat de zgomot, undeva in mijloc
 
-flux = (
+stream = (
     b"\x00\x13\x37"                                              # zgomot la pornire
-    + construieste_cadru(TIP_CANALE, impacheteaza_canale(centru))
-    + construieste_cadru(TIP_LEGATURA, legatura)
+    + construieste_frame(TIP_CANALE, impacheteaza_canale(centru))
+    + construieste_frame(TIP_LEGATURA, legatura)
     + b"\xff\xc8"                                                # zgomot care CONTINE octetul de sync
-    + construieste_cadru(TIP_CANALE, impacheteaza_canale(viraj))
-    + bytes(stricat)                                             # cadru cu un bit gresit
-    + construieste_cadru(TIP_CANALE, impacheteaza_canale(centru))
+    + construieste_frame(TIP_CANALE, impacheteaza_canale(viraj))
+    + bytes(stricat)                                             # frame cu un bit gresit
+    + construieste_frame(TIP_CANALE, impacheteaza_canale(centru))
 )
-sys.stdout.buffer.write(flux)
+sys.stdout.buffer.write(stream)

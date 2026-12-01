@@ -1,12 +1,12 @@
 # 00 - Ce e un protocol + HTTP dezbracat
 
-Scop: sa poti spune in 3 propozitii ce e un protocol si sa trimiti o cerere
+Scop: sa poti spune in 3 propozitii ce e un protocol si sa trimiti un request
 HTTP fara browser, fara `curl`, fara Python: doar text tastat de mana. 25 de minute.
 
 ```
 HTTP      text cu reguli            <-- esti aici
 TCP/UDP   cum ajung octetii
-IP        adresare si rutare
+IP        adresare si routing
 Link      Ethernet / Wi-Fi
 ```
 
@@ -30,16 +30,16 @@ In `hopa_morse.py` ati codat text in sunete. Aveati toate cele trei piese:
 
 | Piesa | In Morse | In HTTP |
 |---|---|---|
-| Format | punct = scurt, linie = lung, pauza intre litere | `GET /cale HTTP/1.1`, apoi antete `Nume: valoare` |
-| Ordine | intai chemi statia, apoi transmiti, la final "terminat" | intai cererea, apoi raspunsul |
-| Erori | 8 puncte la rand = "am gresit, anulez" | coduri de stare: 404, 500... |
+| Format | punct = scurt, linie = lung, pauza intre litere | `GET /path HTTP/1.1`, apoi headere `Nume: valoare` |
+| Ordine | intai chemi statia, apoi transmiti, la final "terminat" | intai request-ul, apoi response-ul |
+| Erori | 8 puncte la rand = "am gresit, anulez" | status codes: 404, 500... |
 
-### Straturile
+### Layerele
 
 Niciun protocol nu face totul. HTTP stie ce inseamna `GET`, dar habar nu are
 cum ajung octetii la server: asta e treaba lui TCP. TCP nu stie pe unde trece
-drumul: asta e treaba lui IP. Fiecare strat pune mesajul celui de deasupra
-intr-un "plic" al lui (un antet) si il da mai jos. Se numeste **incapsulare**.
+drumul: asta e treaba lui IP. Fiecare layer pune mesajul celui de deasupra
+intr-un "plic" al lui (un header) si il da mai jos. Se numeste **encapsulation**.
 
 ## Fa, nu citi
 
@@ -63,7 +63,7 @@ curl -v http://localhost:8080/salut
 
 Liniile cu `>` sunt ce a trimis `curl`. Liniile cu `<` sunt ce a raspuns serverul.
 
-### 2. Acum fara curl: tasteaza cererea de mana
+### 2. Acum fara curl: tasteaza request-ul de mana
 
 T2:
 
@@ -73,7 +73,7 @@ nc -C localhost 8080
 
 `nc` deschide o conexiune si trimite ce tastezi (`-C` = termina liniile cu
 `\r\n`, cum cere HTTP). Tasteaza exact, cu Enter dupa fiecare linie si **inca
-un Enter la final** (linia goala inseamna "am terminat antetele"):
+un Enter la final** (linia goala inseamna "am terminat headerele"):
 
 ```
 GET /salut HTTP/1.1
@@ -87,9 +87,9 @@ Primesti:
 HTTP/1.0 200 OK
 Server: BaseHTTP/0.6 Python/3.12.3
 Content-Type: text/plain; charset=utf-8
-Content-Length: 29
+Content-Length: 31
 
-Salut! Ai cerut calea /salut
+Salut! Ai cerut path-ul /salut
 ```
 
 Tocmai ai fost tu browserul. HTTP e doar text trimis printr-o conexiune.
@@ -100,14 +100,14 @@ Ce raspunde serverul la fiecare? (Porneste `nc -C localhost 8080` de fiecare dat
 
 | Tastezi | Ce regula ai incalcat | Ce primesti |
 |---|---|---|
-| `SALUT / HTTP/1.1` + linie goala | metoda necunoscuta | `501 Unsupported method` |
+| `SALUT / HTTP/1.1` + linie goala | method necunoscut | `501 Unsupported method` |
 | `bla` + linie goala | formatul primei linii | `400 Bad request syntax` |
-| `GET /salut HTTP/1.1` si atat, fara linia goala | n-ai terminat cererea | nimic: serverul asteapta |
+| `GET /salut HTTP/1.1` si atat, fara linia goala | n-ai terminat request-ul | nimic: serverul asteapta |
 
 Ultimul caz e cel mai important: serverul **nu are de unde sti** ca ai terminat
 pana nu vede linia goala. Tine minte asta pentru lectia 02.
 
-### 4. Vezi straturile
+### 4. Vezi layerele
 
 T3:
 
@@ -125,9 +125,9 @@ Transmission Control Protocol, Src Port: 45438, Dst Port: 8080, Seq: 1, Ack: 1, 
 Hypertext Transfer Protocol
 ```
 
-Patru plicuri unul in altul, pentru o cerere de 77 de octeti. (Adresele
+Patru plicuri unul in altul, pentru un request de 77 de octeti. (Adresele
 Ethernet sunt zero pentru ca pe `lo`, interfata "catre mine insumi", nu
-exista un fir adevarat.) Fara `| grep ...` vezi fiecare camp din fiecare antet.
+exista un fir adevarat.) Fara `| grep ...` vezi fiecare camp din fiecare header.
 
 ### 5. Uneltele pe care le folosesti in toate lectiile
 
@@ -149,12 +149,12 @@ sudo tcpdump -i lo -w ~/work/00_http.pcap port 8080
 ```
 
 Deschide `etti-an1/work/00_http.pcap` pe gazda. Clic dreapta pe orice pachet ->
-Follow -> TCP Stream: vezi cererea (rosu) si raspunsul (albastru) ca text,
+Follow -> TCP Stream: vezi request-ul (rosu) si response-ul (albastru) ca text,
 exact ce ai tastat la pasul 2.
 
 ## Intrebari de control
 
 1. Care sunt cele trei lucruri pe care le stabileste orice protocol?
-2. De unde stie un server HTTP ca s-au terminat antetele cererii?
-3. `curl` a trimis un antet `User-Agent`. Tu nu l-ai tastat si a mers. Ce spune asta despre antete?
-4. Numara pachetele din captura. De ce sunt circa 10 pentru o singura cerere? (Raspunsul vine in lectia 01.)
+2. De unde stie un server HTTP ca s-au terminat headerele request-ului?
+3. `curl` a trimis un header `User-Agent`. Tu nu l-ai tastat si a mers. Ce spune asta despre headere?
+4. Numara pachetele din captura. De ce sunt circa 10 pentru un singur request? (Raspunsul vine in lectia 01.)

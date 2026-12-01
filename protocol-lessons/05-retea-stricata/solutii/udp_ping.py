@@ -3,7 +3,7 @@
 
     python3 udp_ping.py PORT [N]      (implicit N = 10, host 127.0.0.1)
 
-Fiecare datagrama poarta un numar de secventa. Un raspuns conteaza doar daca
+Fiecare datagrama poarta un sequence number. Un raspuns conteaza doar daca
 are numarul pe care tocmai l-am trimis; daca nu vine in 300 ms, e pierdut.
 Ultima linie afisata: trimise=N primite=M pierdute=K
 """

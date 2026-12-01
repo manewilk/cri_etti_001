@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Decodeaza un antet IPv4 (20 de octeti) primit ca text hexazecimal.
+"""Decodeaza un header IPv4 (20 de octeti) primit ca text hexazecimal.
 
     python3 ip_header.py 450000281c46400040063c9bac1200025db8d822
     -> versiune=4 ttl=64 protocol=TCP sursa=172.18.0.2 destinatie=93.184.216.34

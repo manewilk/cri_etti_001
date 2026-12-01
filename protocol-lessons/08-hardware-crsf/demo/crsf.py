@@ -1,17 +1,17 @@
 """CRSF (Crossfire): protocolul serial dintre receptorul ELRS si controlerul de zbor.
 
-Un cadru pe fir:
+Un frame pe fir:
 
     +--------+---------+------+--------------------+------+
-    | sync   | lungime | tip  | continut           | CRC8 |
-    | 0xC8   | 1 octet | 1 o. | lungime - 2 octeti | 1 o. |
+    | sync   | lungime | tip  | payload           | CRC8 |
+    | 0xC8   | 1 octet | 1 o. | length - 2 octeti  | 1 o. |
     +--------+---------+------+--------------------+------+
-               "lungime" numara tot ce urmeaza dupa ea: tip + continut + CRC
-               CRC8 se calculeaza peste tip + continut
+               "length" numara tot ce urmeaza dupa el: type + payload + CRC
+               CRC8 se calculeaza peste type + payload
 
 Aceleasi idei ca in lectia 02 (unde incepe si unde se termina un mesaj),
 plus doua lucruri noi, necesare cand firul e zgomotos: un octet de
-sincronizare si o suma de control.
+sincronizare (sync) si un checksum (CRC).
 """
 
 SYNC = 0xC8
@@ -29,8 +29,8 @@ def crc8(date: bytes) -> int:
     return crc
 
 
-def construieste_cadru(tip: int, continut: bytes) -> bytes:
-    corp = bytes([tip]) + continut
+def construieste_frame(tip: int, payload: bytes) -> bytes:
+    corp = bytes([tip]) + payload
     return bytes([SYNC, len(corp) + 1]) + corp + bytes([crc8(corp)])
 
 
@@ -55,6 +55,6 @@ def impacheteaza_canale(canale_us: list) -> bytes:
     return biti.to_bytes(22, "little")
 
 
-def despacheteaza_canale(continut: bytes) -> list:
-    biti = int.from_bytes(continut[:22], "little")
+def despacheteaza_canale(payload: bytes) -> list:
+    biti = int.from_bytes(payload[:22], "little")
     return [crsf_la_us((biti >> (11 * i)) & 0x7FF) for i in range(16)]

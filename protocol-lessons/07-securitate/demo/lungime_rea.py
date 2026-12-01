@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Un client rau-voitor pentru serverul cu incadrare din lectia 02 (port 9000).
+"""Un client rau-voitor pentru serverul cu framing din lectia 02 (port 9000).
 
 Respecta formatul (4 octeti de lungime), dar minte: anunta un mesaj de
-4 GB si nu trimite niciun octet din el. Un server care crede orbeste antetul
+4 GB si nu trimite niciun octet din el. Un server care crede orbeste header-ul
 ar incerca sa rezerve 4 GB de memorie sau ar astepta la nesfarsit.
 
-Porneste intai cadru_server (.py sau C++) din ../../02-framing/demo.
+Porneste intai framing_server (.py sau C++) din ../../02-framing/demo.
 """
 import socket
 import struct

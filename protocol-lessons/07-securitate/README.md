@@ -5,9 +5,9 @@ de ce un protocol nu are voie sa creada ce i se trimite. 55 de minute.
 
 ```
 HTTP      text cu reguli
-  TLS     tunel criptat             <-- esti aici: un strat nou, intre HTTP si TCP
+  TLS     tunel criptat             <-- esti aici: un layer nou, intre HTTP si TCP
 TCP/UDP   cum ajung octetii
-IP        adresare si rutare
+IP        adresare si routing
 Link      Ethernet / Wi-Fi
 ```
 
@@ -15,7 +15,7 @@ Link      Ethernet / Wi-Fi
 
 **TLDR:** TCP, UDP, IP si HTTP nu ascund nimic si nu verifica pe nimeni: oricine
 de pe drum poate **citi**, **modifica** sau **se poate da drept** celalalt.
-Securitatea se adauga ca strat separat (TLS), iar protocolul tau trebuie sa
+Securitatea se adauga ca layer separat (TLS), iar protocolul tau trebuie sa
 trateze orice primeste ca posibil ostil.
 
 **ELI10:** tot ce am trimis pana acum erau carti postale: postasul, vecinul,
@@ -27,16 +27,16 @@ scria, ai fost pacalit.
 **De ce conteaza:** protocoalele de pana acum au fost gandite cand reteaua
 insemna cateva universitati care se cunosteau intre ele. Azi, orice port
 deschis pe internet e scanat in cateva minute. Aproape toate vulnerabilitatile
-celebre sunt un protocol care a crezut un camp din antet (Heartbleed: o
+celebre sunt un protocol care a crezut un camp din header (Heartbleed: o
 lungime mincinoasa, exact ca la pasul 4 de mai jos).
 
 ### Cele trei intrebari de securitate
 
 | Intrebare | Numele | Ce o rezolva in TLS |
 |---|---|---|
-| Poate citi altcineva? | confidentialitate | criptare |
-| Poate modifica cineva pe drum? | integritate | cod de autentificare pe fiecare bucata |
-| Vorbesc cu cine cred? | autenticitate | certificat |
+| Poate citi altcineva? | confidentiality | encryption |
+| Poate modifica cineva pe drum? | integrity | cod de autentificare (MAC) pe fiecare bucata |
+| Vorbesc cu cine cred? | authenticity | certificate |
 
 ## Fa, nu citi
 
@@ -91,8 +91,8 @@ raspuns: OK
 
 In T3 vezi pachete, dar continutul e zgomot. `LOGIN` nu apare nicaieri.
 Protocolul nostru de login **nu s-a schimbat deloc**: aceeasi linie de text.
-S-a adaugat doar un strat sub el. Deschide `login_server.py`: diferenta e o
-singura linie, `context.wrap_socket(conn)`. Asta e puterea straturilor, si
+S-a adaugat doar un layer sub el. Deschide `login_server.py`: diferenta e o
+singura linie, `context.wrap_socket(conn)`. Asta e puterea layerelor, si
 exact asa devine HTTP -> HTTPS.
 
 ### 3. Certificatul: cu cine vorbesc?
@@ -115,7 +115,7 @@ certificatul e pentru alt nume.
 In browser, lacatul inseamna exact aceste verificari, facute cu o lista de
 autoritati de incredere care vine cu sistemul de operare.
 
-### 4. Nu crede ce scrie in antet
+### 4. Nu crede ce scrie in header
 
 In lectia 02, protocolul nostru incepea cu 4 octeti de lungime. Ce se
 intampla daca un client minte?
@@ -124,7 +124,7 @@ T1:
 
 ```bash
 cd ~/protocol-lessons/02-framing/demo
-python3 cadru_server.py          # sau ./bin/cadru_server
+python3 framing_server.py          # sau ./bin/framing_server
 ```
 
 T2:
@@ -138,7 +138,7 @@ am anuntat un mesaj de 4 GB si nu trimit nimic
 serverul a inchis conexiunea: a verificat lungimea. Corect.
 ```
 
-Serverul a rezistat datorita unei singure verificari. In `cadru.py`, schimba
+Serverul a rezistat datorita unei singure verificari. In `framing.py`, schimba
 `LUNGIME_MAXIMA` in `10**12` si ruleaza iar: acum serverul asteapta la
 nesfarsit 4 GB care nu vin, si pentru ca serveste un singur client o data,
 nimeni altcineva nu mai poate intra. Un singur pachet de 4 octeti l-a scos din
@@ -151,7 +151,7 @@ afara bufferului.
 
 ### 5. nmap: ce vede un atacator din afara
 
-`nmap` e unealta standard de scanare. Raspunde la intrebarile pe care si le
+`nmap` e unealta standard de port scanning. Raspunde la intrebarile pe care si le
 pune oricine inainte de un atac: ce masini exista, ce porturi au deschise, ce
 ruleaza pe ele. Administratorii o folosesc pentru acelasi lucru, pe propria retea.
 
@@ -219,13 +219,13 @@ rezista. Acolo `recv` intoarce -1, iar bucla `while (... > 0)` se opreste
 singura. E acelasi principiu ca la pasul 4: celalalt capat poate face orice,
 oricand, inclusiv sa plece fara sa salute.
 
-#### 5c. Scanare "pe jumatate" (`-sS`)
+#### 5c. SYN scan, "pe jumatate" (`-sS`)
 
 T3: `sudo tcpdump -i lo -n port 9000`   T2:
 
 ```bash
 nmap -sT -p 9000 127.0.0.1               # varianta de mai sus
-sudo nmap -sS -p 9000 127.0.0.1          # scanare SYN
+sudo nmap -sS -p 9000 127.0.0.1          # SYN scan
 ```
 
 Compara in `tcpdump`:
@@ -252,13 +252,13 @@ PORT     STATE SERVICE VERSION
 8080/tcp open  http    BaseHTTPServer 0.6 (Python 3.12.3)
 ```
 
-De data asta nmap a vorbit cu serverul si a citit antetul `Server:` din
+De data asta nmap a vorbit cu serverul si a citit header-ul `Server:` din
 raspuns (l-ai vazut in lectia 00). Acum un atacator stie exact ce versiune de
 Python rulezi si poate cauta vulnerabilitati cunoscute pentru ea.
 
 Opreste `app_http.py` si porneste serverul tau C++ din lectia 03
 (`./bin/http_server`), apoi scaneaza iar: apare `tcpwrapped`, adica nmap nu l-a
-putut identifica. Serverul tau nu trimite antet `Server:`. Tot ce spui despre
+putut identifica. Serverul tau nu trimite header `Server:`. Tot ce spui despre
 tine intr-un protocol e informatie si pentru cine nu ti-e prieten.
 
 #### 5e. Ce masini sunt in retea (`-sn`)
@@ -299,7 +299,7 @@ Ruleaza ambii clienti (fara si cu `tls`). Pe gazda:
 - Conexiunea pe 9501: Wireshark scrie `TLSv1.3`, `Client Hello`, `Server Hello`,
   apoi `Application Data`. Follow -> TCP Stream arata zgomot.
 - Deschide `Client Hello` si cauta `server_name: localhost`. Numele serverului
-  pleaca **in clar**, inainte de criptare: cine asculta nu vede ce faci pe un
+  pleaca **in clar**, inainte de encryption: cine asculta nu vede ce faci pe un
   site, dar vede pe ce site esti.
 
 ## Sarcina (fara test automat)
@@ -312,8 +312,8 @@ raspunde in locul serverului?
 
 ## Intrebari de control
 
-1. TLS a fost adaugat fara sa schimbam protocolul de login. Ce proprietate a straturilor a facut asta posibil?
+1. TLS a fost adaugat fara sa schimbam protocolul de login. Ce proprietate a layerelor a facut asta posibil?
 2. Un site are lacat (HTTPS), dar e o pagina falsa a bancii. Ce garanteaza lacatul si ce nu?
 3. De ce `LUNGIME_MAXIMA` e o decizie de protocol si nu un detaliu de implementare?
-4. `nmap -sS` a aflat ca portul e deschis fara ca serverul sa observe. Ce strat a raspuns in locul programului tau?
+4. `nmap -sS` a aflat ca portul e deschis fara ca serverul sa observe. Ce layer a raspuns in locul programului tau?
 5. Adresa sursa dintr-o datagrama UDP e un camp completat de expeditor. Ce poate face un atacator cu asta?

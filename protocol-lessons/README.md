@@ -1,15 +1,15 @@
 # PROTOCOL: de la HTTP in jos, pana la fir
 
 3 sedinte, 9 lectii scurte. Pornim de la ce stim deja (HTTP in Python) si coboram
-strat cu strat pana la octetii care ies pe un fir din radiocomanda dronei.
+layer cu layer pana la octetii care ies pe un fir din radiocomanda dronei.
 
 La fiecare pas facem acelasi lucru: **construim cu mana noastra, apoi ne uitam la pachete**.
 
 ```
 HTTP      text cu reguli: "GET / HTTP/1.1\r\n..."             lectiile 00, 03
-TCP/UDP   cum ajung octetii: flux sigur sau pachete separate    lectiile 01, 02, 04, 05
-IP        adresare si rutare intre masini                       lectia 06
-Link      Ethernet / Wi-Fi: cadre intre vecini                  lectia 06
+TCP/UDP   cum ajung octetii: stream sigur sau pachete separate   lectiile 01, 02, 04, 05
+IP        adresare si routing intre masini                       lectia 06
+Link      Ethernet / Wi-Fi: frame-uri intre vecini                  lectia 06
 Fir       UART: biti unul dupa altul                            lectia 08
 ```
 
@@ -25,22 +25,55 @@ sunt scrise pana la ultimul octet.
 
 **De ce conteaza:** tot ce foloseste un inginer ETTI e un protocol peste alt
 protocol: Wi-Fi, 5G, Bluetooth, USB, I2C, CAN, legatura radio a dronei. Cine
-intelege tiparul (antet, lungime, suma de control, confirmare, retransmisie)
+intelege tiparul (header, length, checksum, ACK, retransmission)
 invata orice protocol nou intr-o dupa-amiaza, pentru ca piesele se repeta.
+
+## Vocabular
+
+Termenii tehnici sunt in engleza, asa cum apar in documentatie, in Wireshark
+si la interviuri. Explicatia e in romana.
+
+| Termen | Ce inseamna |
+|---|---|
+| layer | un nivel din stiva de protocoale; fiecare rezolva o singura problema |
+| encapsulation | fiecare layer pune mesajul celui de deasupra intr-un "plic" al lui |
+| header | "plicul": campurile puse de un protocol in fata datelor |
+| payload | datele transportate, ce ramane dupa ce scoti header-ul |
+| request / response | cererea clientului si raspunsul serverului (HTTP) |
+| body | continutul unui mesaj HTTP, dupa headere |
+| status code | numarul din response: 200, 404, 500 |
+| byte stream | sir de octeti fara granite intre mesaje (ce iti da TCP) |
+| framing | regula prin care stii unde incepe si unde se termina un mesaj |
+| delimiter | semn care desparte mesajele, de ex. `\n` |
+| length prefix | lungimea mesajului, trimisa inaintea lui |
+| frame | un mesaj complet la nivel de legatura: frame Ethernet, frame CRSF |
+| datagram | un pachet UDP, independent de celelalte |
+| handshake | schimbul de pachete care deschide o conexiune TCP |
+| sequence number | numarul de ordine al datelor; asa se vede ce lipseste |
+| ACK (acknowledgment) | confirmare: "am primit pana aici" |
+| retransmission | retrimiterea a ceea ce s-a pierdut |
+| packet loss | pachete care nu ajung; se masoara in procente |
+| checksum | numar de control calculat din date; detecteaza stricaciuni |
+| routing | alegerea drumului unui pachet, din router in router |
+| port scanning | incercarea tuturor porturilor ca sa afli care sunt deschise |
+| encryption | datele devin necitibile pentru cine nu are cheia |
+
+"Octet" si "byte" inseamna acelasi lucru (8 biti). Lectiile folosesc "octet",
+termenul din standardele de retea (RFC).
 
 ## Sedintele
 
 | Sedinta | Lectia | Ce construiti | Timp |
 |---|---|---|---|
-| 1. De la HTTP la TCP | [00 Ce e un protocol + HTTP dezbracat](00-protocol-http/) | o cerere HTTP tastata de mana | 25 min |
+| 1. De la HTTP la TCP | [00 Ce e un protocol + HTTP dezbracat](00-protocol-http/) | un request HTTP tastat de mana | 25 min |
 | | [01 TCP echo](01-tcp-echo/) | server si client TCP; handshake-ul vazut in `tcpdump` | 30 min |
-| | [02 Flux, nu mesaje](02-framing/) | propriul protocol de incadrare (framing) | 30 min |
+| | [02 Stream, nu mesaje](02-framing/) | propriul protocol de framing | 30 min |
 | | [03 Server HTTP](03-http-server/) | ce facea framework-ul pentru voi, in 60 de linii de C++ | 25 min |
 | 2. Mai jos: UDP, IP, Ethernet | [04 UDP](04-udp/) | server si client UDP; ce inseamna "fara garantii" | 25 min |
-| | [05 Retea stricata](05-retea-stricata/) | 20% pierderi: UDP pierde, TCP repara | 35 min |
-| | [06 IP, DNS, ARP](06-ip-dns-arp/) | un pachet construit strat cu strat; cine gaseste pe cine | 40 min |
-| 3. Securitate si hardware | [07 Securitate](07-securitate/) | o parola prinsa din retea, apoi aceeasi parola prin TLS; scanare cu `nmap` | 55 min |
-| | [08 Hardware: UART si CRSF](08-hardware-crsf/) | decodarea cadrelor trimise de receptorul ELRS al dronei | 55 min |
+| | [05 Retea stricata](05-retea-stricata/) | 20% packet loss: UDP pierde, TCP repara | 35 min |
+| | [06 IP, DNS, ARP](06-ip-dns-arp/) | un pachet construit layer cu layer; cine gaseste pe cine | 40 min |
+| 3. Securitate si hardware | [07 Securitate](07-securitate/) | o parola prinsa din retea, apoi aceeasi parola prin TLS; port scanning cu `nmap` | 55 min |
+| | [08 Hardware: UART si CRSF](08-hardware-crsf/) | decodarea frame-urilor trimise de receptorul ELRS al dronei | 55 min |
 
 Fiecare sedinta: 1h45 - 1h50 impreuna. Sarcinile de la finalul lectiilor se pot
 face si singur, intre sedinte (30-45 de minute fiecare).
@@ -93,7 +126,7 @@ Progresul general: `./test_all.sh`.
 ## Wireshark: uita-te la pachete
 
 `tcpdump` iti arata pachetele ca text, in terminal. Wireshark iti arata aceleasi
-pachete cu fiecare camp din fiecare antet, cu numele lui. Merita instalat pe
+pachete cu fiecare camp din fiecare header, cu numele lui. Merita instalat pe
 gazda (Windows: installer de pe wireshark.org; macOS: `brew install --cask wireshark`).
 
 Fluxul de lucru e mereu acelasi: capturezi in container, deschizi pe gazda.
@@ -115,17 +148,17 @@ Ce merita facut in Wireshark, de fiecare data:
 
 | Unde | Ce vezi |
 |---|---|
-| Clic pe un pachet, panoul din mijloc | straturile, unul sub altul: Ethernet, IP, TCP, HTTP |
+| Clic pe un pachet, panoul din mijloc | layerele, unul sub altul: Ethernet, IP, TCP, HTTP |
 | Clic dreapta pe un pachet -> Follow -> TCP Stream | toata conversatia, reconstruita ca text |
 | Statistics -> Flow Graph | cine a trimis ce, in ordine, desenat cu sageti |
-| Filtrul `tcp.analysis.flags` | doar pachetele cu probleme: pierderi, ACK-uri duplicate, retransmisii |
+| Filtrul `tcp.analysis.flags` | doar pachetele cu probleme: packet loss, duplicate ACK, retransmission |
 
 ## Mai departe (dupa cele 3 sedinte)
 
 - **Mai multi clienti simultan.** Serverele de aici servesc un client o data.
   Pasul urmator: `threading` in Python, `poll`/`epoll` in C++, si un server de chat.
-- **Un mini-TCP facut de voi.** Peste UDP, adaugati numar de secventa,
-  confirmare (ACK) si retransmisie la timeout. Testati-l cu `retea.sh strica`.
+- **Un mini-TCP facut de voi.** Peste UDP, adaugati sequence number,
+  ACK si retransmission la timeout. Testati-l cu `retea.sh strica`.
   E cel mai bun mod de a intelege de ce TCP e facut asa cum e.
 - **QUIC si HTTP/3.** HTTP/3 ruleaza peste QUIC, adica peste UDP: fiabilitatea
   e reimplementata in aplicatie, exact ca in exercitiul de mai sus.

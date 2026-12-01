@@ -39,10 +39,10 @@ invata orice protocol nou intr-o dupa-amiaza, pentru ca piesele se repeta.
 | 2. Mai jos: UDP, IP, Ethernet | [04 UDP](04-udp/) | server si client UDP; ce inseamna "fara garantii" | 25 min |
 | | [05 Retea stricata](05-retea-stricata/) | 20% pierderi: UDP pierde, TCP repara | 35 min |
 | | [06 IP, DNS, ARP](06-ip-dns-arp/) | un pachet construit strat cu strat; cine gaseste pe cine | 40 min |
-| 3. Securitate si hardware | [07 Securitate](07-securitate/) | o parola prinsa din retea, apoi aceeasi parola prin TLS | 45 min |
+| 3. Securitate si hardware | [07 Securitate](07-securitate/) | o parola prinsa din retea, apoi aceeasi parola prin TLS; scanare cu `nmap` | 55 min |
 | | [08 Hardware: UART si CRSF](08-hardware-crsf/) | decodarea cadrelor trimise de receptorul ELRS al dronei | 55 min |
 
-Fiecare sedinta: circa 1h45 impreuna. Sarcinile de la finalul lectiilor se pot
+Fiecare sedinta: 1h45 - 1h50 impreuna. Sarcinile de la finalul lectiilor se pot
 face si singur, intre sedinte (30-45 de minute fiecare).
 
 Fiecare lectie are:

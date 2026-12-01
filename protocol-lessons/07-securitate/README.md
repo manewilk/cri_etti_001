@@ -1,7 +1,7 @@
 # 07 - Securitate: cine mai asculta si cine minte
 
 Scop: sa prinzi o parola din retea cu `tcpdump`, sa repari cu TLS si sa vezi
-de ce un protocol nu are voie sa creada ce i se trimite. 45 de minute.
+de ce un protocol nu are voie sa creada ce i se trimite. 55 de minute.
 
 ```
 HTTP      text cu reguli
@@ -149,22 +149,143 @@ indecsi, nume de fisiere: toate se verifica inainte de folosire. In C++
 miza e mai mare decat in Python: o lungime crezuta orbeste inseamna scris in
 afara bufferului.
 
-### 5. Ce vede un atacator din afara: scanarea de porturi
+### 5. nmap: ce vede un atacator din afara
 
-Porneste doua-trei servere din lectiile anterioare, apoi:
-
-```bash
-ss -tulpn                                # ce stii tu ca ai deschis
-nmap -sT -p 8000-9600 127.0.0.1          # ce vede oricine din retea
-```
-
-`nmap -sT` incearca un `connect()` pe fiecare port: handshake-ul din lectia 01
-reuseste = port deschis; RST = inchis. Fiecare port deschis e o usa. Regula:
-deschide doar ce trebuie, asculta pe `127.0.0.1` in loc de `0.0.0.0` cand
-serviciul e doar pentru masina ta.
+`nmap` e unealta standard de scanare. Raspunde la intrebarile pe care si le
+pune oricine inainte de un atac: ce masini exista, ce porturi au deschise, ce
+ruleaza pe ele. Administratorii o folosesc pentru acelasi lucru, pe propria retea.
 
 Scaneaza doar masini care sunt ale tale. Scanarea retelelor altora e, in
 multe locuri, ilegala.
+
+#### 5a. Ce porturi sunt deschise (`-sT`)
+
+Porneste trei servere, fiecare in terminalul lui (sau cu `&` la final):
+
+```bash
+python3 ~/protocol-lessons/00-protocol-http/demo/app_http.py      # 8080
+python3 ~/protocol-lessons/01-tcp-echo/demo/tcp_server.py         # 9000
+python3 ~/protocol-lessons/07-securitate/demo/login_server.py     # 9500
+```
+
+Apoi compara ce stii tu cu ce vede un strain:
+
+```bash
+ss -tlnp                                 # ce stii tu ca ai deschis
+nmap -sT -p 8000-9600 127.0.0.1          # ce vede oricine din retea
+```
+
+```
+PORT     STATE SERVICE
+8080/tcp open  http-proxy
+9000/tcp open  cslistener
+9500/tcp open  ismserver
+```
+
+`-sT` incearca un `connect()` pe fiecare port: daca handshake-ul din lectia 01
+reuseste, portul e deschis; daca vine RST, e inchis. Coloana SERVICE e doar o
+ghicitoare dupa numarul portului, dintr-un tabel: nmap nu a intrebat nimic.
+
+Fiecare port deschis e o usa. Regula: deschide doar ce trebuie si asculta pe
+`127.0.0.1` in loc de `0.0.0.0` cand serviciul e doar pentru masina ta.
+
+#### 5b. Scanarea ti-a oprit un server
+
+Ruleaza din nou `ss -tlnp`. Portul 9000 a disparut. In terminalul lui
+`tcp_server.py`:
+
+```
+ConnectionResetError: [Errno 104] Connection reset by peer
+```
+
+`nmap` s-a conectat si a rupt imediat conexiunea cu RST, fara FIN. `recv` a
+ridicat o exceptie pe care serverul nostru nu o trata, si programul a murit.
+Nimeni nu a "atacat" nimic: o simpla scanare a oprit serviciul.
+
+Repara in `tcp_server.py` (3 linii):
+
+```python
+    with conn:
+        try:
+            while data := conn.recv(1024):
+                print("  primit:", data)
+                conn.sendall(data.upper())
+        except ConnectionResetError:
+            print("  clientul a rupt conexiunea")
+```
+
+Porneste varianta C++ (`./bin/tcp_server` din lectia 01) si scaneaz-o: ea
+rezista. Acolo `recv` intoarce -1, iar bucla `while (... > 0)` se opreste
+singura. E acelasi principiu ca la pasul 4: celalalt capat poate face orice,
+oricand, inclusiv sa plece fara sa salute.
+
+#### 5c. Scanare "pe jumatate" (`-sS`)
+
+T3: `sudo tcpdump -i lo -n port 9000`   T2:
+
+```bash
+nmap -sT -p 9000 127.0.0.1               # varianta de mai sus
+sudo nmap -sS -p 9000 127.0.0.1          # scanare SYN
+```
+
+Compara in `tcpdump`:
+
+```
+-sT:   [S]  [S.]  [.]  [R.]     handshake complet, apoi rupe
+-sS:   [S]  [S.]  [R]           raspunde cu RST in loc de ACK
+```
+
+La `-sS`, handshake-ul nu se termina niciodata. Scannerul a aflat ce voia
+(a venit SYN+ACK, deci portul e deschis), dar `accept()` din server nu s-a
+intors: programul tau **nici nu afla ca a fost scanat**, nu apare "client nou".
+Cere `sudo` pentru ca nmap construieste pachetele de mana, ca `scapy` in
+lectia 06, in loc sa foloseasca `connect()`.
+
+#### 5d. Ce program ruleaza acolo (`-sV`)
+
+```bash
+nmap -sV -p 8080 127.0.0.1
+```
+
+```
+PORT     STATE SERVICE VERSION
+8080/tcp open  http    BaseHTTPServer 0.6 (Python 3.12.3)
+```
+
+De data asta nmap a vorbit cu serverul si a citit antetul `Server:` din
+raspuns (l-ai vazut in lectia 00). Acum un atacator stie exact ce versiune de
+Python rulezi si poate cauta vulnerabilitati cunoscute pentru ea.
+
+Opreste `app_http.py` si porneste serverul tau C++ din lectia 03
+(`./bin/http_server`), apoi scaneaza iar: apare `tcpwrapped`, adica nmap nu l-a
+putut identifica. Serverul tau nu trimite antet `Server:`. Tot ce spui despre
+tine intr-un protocol e informatie si pentru cine nu ti-e prieten.
+
+#### 5e. Ce masini sunt in retea (`-sn`)
+
+Porneste un al doilea container (pe gazda, alt terminal: `docker compose run
+--rm shell`). In primul:
+
+```bash
+ip -br addr show eth0                    # de ex. 172.18.0.3/16
+sudo nmap -sn 172.18.0.0/28              # primele 16 adrese din reteaua ta
+```
+
+```
+Nmap scan report for 172.18.0.1
+Host is up (0.000031s latency).
+MAC Address: 7A:05:8D:F4:84:54 (Unknown)
+Nmap scan report for ... (172.18.0.2)
+Host is up (0.000015s latency).
+Nmap done: 16 IP addresses (3 hosts up) scanned in 1.42 seconds
+```
+
+`-sn` nu scaneaza porturi, doar intreaba "cine e treaz?". In reteaua locala o
+face cu ARP, intrebarea din lectia 06: verifica in alt terminal cu
+`sudo tcpdump -i eth0 -n arp` si vei vedea 16 intrebari "who-has".
+
+Foloseste primele trei numere din adresa ta si `/28`. Nu scana toata reteaua
+(`/16` inseamna 65 536 de adrese si dureaza mult).
 
 ## Vezi in Wireshark
 
@@ -194,4 +315,5 @@ raspunde in locul serverului?
 1. TLS a fost adaugat fara sa schimbam protocolul de login. Ce proprietate a straturilor a facut asta posibil?
 2. Un site are lacat (HTTPS), dar e o pagina falsa a bancii. Ce garanteaza lacatul si ce nu?
 3. De ce `LUNGIME_MAXIMA` e o decizie de protocol si nu un detaliu de implementare?
-4. Adresa sursa dintr-o datagrama UDP e un camp completat de expeditor. Ce poate face un atacator cu asta?
+4. `nmap -sS` a aflat ca portul e deschis fara ca serverul sa observe. Ce strat a raspuns in locul programului tau?
+5. Adresa sursa dintr-o datagrama UDP e un camp completat de expeditor. Ce poate face un atacator cu asta?
